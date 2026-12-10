@@ -10,6 +10,7 @@ import {
 import { createWorkflowNoteReadback } from "../src/service/workflow-note-readback.mjs";
 import { createPrivateWorkflowNoteHostReaders } from "../src/service/workflow-note-private-host.mjs";
 import { createCommittedWorkflowNoteTransport } from "../src/service/workflow-note-committed-transport.mjs";
+import { createCommittedCrmNoteConsentTransport } from "../src/service/workflow-note-crm-consent-transport.mjs";
 
 import { workflowNotePostapprovalParameters } from "../src/service/workflow-note-postapproval-consent.mjs";
 import { canonical } from "../src/service/roles-proof.mjs";
@@ -311,9 +312,16 @@ test("wrong second device signature holds without consuming the valid first proo
   assert.equal(f.journal.size, 0);
 });
 
-test("strict signed private readers and fixed Workflows transport compose with the one-use outbox", async () => {
+function joinedPrivateReaders() {
   const f = noteReadbackFixture();
   const phases = [];
+  const timing = [];
+  let phase = "prepare";
+  const record = (edge, milliseconds) => {
+    timing.push({phase,edge,start:f.now(),milliseconds});
+    f.advance(milliseconds);
+  };
+  f.afterDecision = () => record("roles", 50);
   const host = createPrivateWorkflowNoteHostReaders({
     enabled: true, clock: f.now, decisionKey: f.consumer.decisionKey, crmPublicKey: f.options.crmPublicKey,
     readBinding: () => binding,
@@ -326,6 +334,7 @@ test("strict signed private readers and fixed Workflows transport compose with t
       originalOperationId:f.p.originalOperationId, bearer:"synthetic-Workflow-bearer".repeat(2),
       async fetchImpl(url, options) {
         phases.push("workflow");
+        record("workflow-committed-read", 90);
         assert.equal(url, `https://workflow.bittrees.org/api/task-runs/${f.p.originalRunId}/note-review/committed`);
         assert.equal(options.signal.aborted,false);
         const decisionEnvelope = JSON.parse(Buffer.from(options.headers["x-bittrees-roles-decision"], "base64url"));
@@ -334,29 +343,102 @@ test("strict signed private readers and fixed Workflows transport compose with t
         assert.deepEqual(body.assignment,f.a);
         const result = Response.json({
           ...f.source,
+          readAt:f.now(),
           reviewExpiresAt: Math.min(f.source.reviewExpiresAt,decisionEnvelope.decision.expiresAt),
         });
         Object.defineProperty(result,"url",{value:url});
         return result;
       },
     }),
-    async crmPostapprovalRead(input,{signal}) {
-      phases.push("crm");
-      assert.equal(signal.aborted,false);
-      assert.equal(input.body.purpose,"crm-note-delayed-pickup");
-      assert.deepEqual(input.body.assignment,f.a);
-      const {decisionEnvelope}=input;
-      return f.options.readConsent(f.p,{decisionEnvelope,request:decisionEnvelope.decision.request},{
-        ...f.source,
-        reviewExpiresAt:Math.min(f.source.reviewExpiresAt, decisionEnvelope.decision.expiresAt),
-      });
-    },
+    crmPostapprovalRead:createCommittedCrmNoteConsentTransport({
+      enabled:true, pin:f.p, datasetBearer:"ab".repeat(32),
+      async requestPrivateCrm(url,options) {
+        phases.push("crm");
+        // Model the CRM issuer's two separately authorized Workflows reads.
+        // These are synthetic clock increments, not measured provider latency.
+        for (let i=0;i<2;i++) {
+          record("crm-workflow-read-authority", 40);
+          record("crm-workflow-committed-read", 70);
+        }
+        record("crm-consent-transaction", 20);
+        assert.equal(url,"https://crm.bittrees.org/api/private/workflow-note-consent/committed");
+        assert.equal(options.signal.aborted,false);
+        const body=JSON.parse(options.body);
+        const decisionEnvelope=JSON.parse(Buffer.from(options.headers["x-bittrees-roles-decision"],"base64url"));
+        assert.equal(body.purpose,"crm-note-delayed-pickup");
+        assert.deepEqual(body.assignment,f.a);
+        const consent=await f.options.readConsent(f.p,{decisionEnvelope,request:decisionEnvelope.decision.request},{
+          ...f.source,
+          reviewExpiresAt:Math.min(f.source.reviewExpiresAt,decisionEnvelope.decision.expiresAt),
+        });
+        const reply=Response.json(consent,{headers:{"cache-control":"no-store"}});
+        Object.defineProperty(reply,"url",{value:url});
+        return reply;
+      },
+    }),
   };
-  const joined = createWorkflowNoteReadback({...f.options,...host});
-  const offered = await f.invokeWith(joined,"offer");
+  const joined = createWorkflowNoteReadback({
+    ...f.options,...host,
+    async readNativeAcceptance(...args) {
+      record("native-journal-read",30);
+      return f.options.readNativeAcceptance(...args);
+    },
+  });
+  const invoke = async (op,...args) => {
+    phase = op;
+    return f.invokeWith(joined,op,...args);
+  };
+  return {f,phases,timing,invoke};
+}
+
+test("strict signed private readers and fixed source transports compose with the one-use outbox", async () => {
+  const {f,phases,invoke} = joinedPrivateReaders();
+  const offered = await invoke("offer");
   assert.equal(offered.state,"pending");
   assert.deepEqual(f.challengeRoleCounts,[0,0]);
   assert.deepEqual(phases,["workflow","crm"]);
   assert.equal(f.counts.roles,2);
   assert.equal(f.journal.size,1);
+});
+
+
+test("synthetic phase trace preserves the original five-second handoff deadline", async (t) => {
+  const {f,timing,invoke} = joinedPrivateReaders();
+  const began = f.now();
+  const offered = await invoke("offer");
+  assert.equal(offered.state,"pending");
+  const {ticket,expiresAt} = offered.handoff;
+  assert.ok(expiresAt-began<=5000);
+  const ready = await invoke("publish",ticket);
+  assert.equal(ready.state,"ready");
+  assert.equal(ready.validUntil,expiresAt);
+  const inspected = await invoke("inspect");
+  assert.equal(inspected.state,"eligible");
+  assert.ok(f.now()<Math.min(inspected.validUntil,expiresAt));
+  assert.equal(f.journal.get(f.a.assignmentId).expiresAt,expiresAt);
+  assert.equal(f.journal.size,1);
+  const perPhase = timing.reduce((result,{phase,milliseconds}) =>
+    ({...result,[phase]:(result[phase]??0)+milliseconds}),{});
+  assert.deepEqual(perPhase,{offer:430,publish:460,inspect:430});
+  assert.deepEqual(timing.filter((item) => item.edge==="roles").map((item) => item.phase),
+    ["offer","offer","publish","publish","inspect","inspect"]);
+  assert.equal(timing.filter((item)=>item.edge==="crm-workflow-read-authority").length,6);
+  assert.ok(timing.some((item)=>item.phase==="publish"&&item.edge==="native-journal-read"));
+  t.diagnostic(JSON.stringify({syntheticOnly:true,perPhase,finishedInMs:f.now()-began,originalWindowMs:expiresAt-began}));
+
+  const slow = joinedPrivateReaders();
+  const delayed = await slow.invoke("offer");
+  assert.equal(delayed.state,"pending");
+  const old = delayed.handoff;
+  // Start before expiry but finish the modeled consent reads after expiry.
+  slow.f.advance(old.expiresAt-slow.f.now()-200);
+  assert.deepEqual(await slow.invoke("publish",old.ticket),{state:"held"});
+  assert.ok(slow.f.now()>old.expiresAt);
+  assert.equal(slow.f.journal.get(slow.f.a.assignmentId).handoffId,old.ticket);
+  assert.deepEqual(await slow.invoke("publish",old.ticket),{state:"held"});
+  assert.deepEqual(await slow.invoke("offer"),{state:"held"});
+  assert.equal(slow.f.journal.get(slow.f.a.assignmentId).state,"expired");
+  assert.equal(slow.f.journal.get(slow.f.a.assignmentId).expiresAt,old.expiresAt);
+  assert.equal(slow.f.journal.size,1);
+  assert.ok(!slow.timing.some((item)=>item.edge==="native-journal-read"));
 });
