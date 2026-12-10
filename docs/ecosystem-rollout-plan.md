@@ -35,7 +35,7 @@ Every row is a proposed scope, not an assertion that its APIs already exist. Rea
 | Deferred — Vault (excluded) | Pool/liquidity documentation and verified read APIs, grouped with Capital where sensible | Prepare swaps/liquidity changes with wallet approval |
 | Deferred — Bitlogic (excluded) | Discovery/docs now; authorized accounting reads when implementation resumes | Draft journal/import workflows with accounting permissions; retain prior feature-work deferral |
 | Bounties | Search bounties, requirements and public state | Draft/apply/submit workflows; escrow/settlement separately authorized |
-| Chirpy (legacy catalog ID chat) | Community discovery and authorized conversation reads | Draft messages; sending requires explicit messaging authorization |
+| Chat (legacy alias chirpy) | Community discovery and authorized conversation reads | Draft messages; sending requires explicit messaging authorization |
 | CryptoDirectory | Search and retrieve directory records as resources | Reviewed directory corrections |
 | IDACC, idacc-site, id-agents, Brain | One product entry with component aliases; release/support resources | Supported local/private adapter for scoped task submission and status; no public raw runtime access |
 | NFTFactory | Public collections/assets and publication requirements | Authorized draft/upload/publish workflows; minting remains wallet-controlled |
