@@ -203,7 +203,7 @@ export function scopedMcpResult(
         const projects = view.projects.filter(
           (p) =>
             !args.query ||
-            `${p.id} ${p.name} ${p.summary}`
+            `${p.id} ${p.name} ${p.summary} ${p.id==='chat'?(p.aliases??[]).join(' '):''}`
               .toLowerCase()
               .includes(args.query.toLowerCase()),
         );

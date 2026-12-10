@@ -342,15 +342,15 @@
     },
     {
       "id": "chat",
-      "name": "Chirpy",
+      "name": "Chat",
       "summary": "Wallet-native cross-platform chat for personal spaces and configurable token-gated communities.",
       "lanes": [
         "awareness",
         "inc-ops-governance"
       ],
       "availability": "public-site",
-      "repositoryUrl": "https://github.com/Bittrees-Technology/chirpy",
-      "publicUrl": "https://chirpy.bittrees.org",
+      "repositoryUrl": "https://github.com/Bittrees-Technology/chat",
+      "publicUrl": "https://chat.bittrees.org",
       "sourceEvidence": [
         "repository README",
         "IDACC project catalog"
@@ -363,7 +363,7 @@
       "components": [],
       "affiliationEvidence": [
         "Reviewed pre-existing Bittrees gateway catalog; includes this product for ecosystem discovery.",
-        "https://github.com/Bittrees-Technology/chirpy/blob/main/README.md"
+        "https://github.com/Bittrees-Technology/chat/blob/main/README.md"
       ],
       "owner": {
         "repositoryController": "Bittrees-Technology",

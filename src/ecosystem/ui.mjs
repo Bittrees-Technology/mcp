@@ -56,11 +56,11 @@ export function renderConnectionPage(
     .filter(eligible)
     .map(
       (p) =>
-        `<label class="project-choice"><input type="checkbox" name="project" value="${escape(p.id)}" ${profile.selectedIds.includes(p.id) ? "checked" : ""}> ${escape(p.name)} <small>${escape(p.affiliation)}</small></label>`,
+        `<label class="project-choice" data-search="${escape(p.id==='chat'?(p.aliases??[]).join(' '):'')}"><input type="checkbox" name="project" value="${escape(p.id)}" ${profile.selectedIds.includes(p.id) ? "checked" : ""}> ${escape(p.name)} <small>${escape(p.affiliation)}</small></label>`,
     )
     .join("");
   const endpoint=connectionUrl(profile), query=new URL(endpoint).searchParams.toString();
-  const excluded=catalog.projects.filter(eligible).map(p=>`<label class="project-choice"><input type="checkbox" name="excludedProject" value="${escape(p.id)}" ${profile.excludedIds.includes(p.id)?'checked':''}>${escape(p.name)}</label>`).join('');
+  const excluded=catalog.projects.filter(eligible).map(p=>`<label class="project-choice" data-search="${escape(p.id==='chat'?(p.aliases??[]).join(' '):'')}"><input type="checkbox" name="excludedProject" value="${escape(p.id)}" ${profile.excludedIds.includes(p.id)?'checked':''}>${escape(p.name)}</label>`).join('');
   return page('Connect your agent',`<section class="intro"><h1>Choose projects.<br>Connect your agent.</h1><p class="lead">One gateway for public discovery and explicitly authorized actions.</p></section>
   <form method="get" action="/connect" class="connect-form"><section><h2>1. Choose your scope</h2><div class="connection-choices">${choices.map(([value,title,description])=>`<label class="choice"><input type="radio" name="mode" value="${value}" ${profile.mode===value?'checked':''}><strong>${title}</strong><span>${description}</span></label>`).join('')}</div>
   <label for="project-filter">Find a project</label><input type="search" id="project-filter" placeholder="Filter project choices">

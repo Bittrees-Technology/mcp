@@ -5,7 +5,7 @@
 The canonical registry is `data/bittrees-projects.json`, schema
 `agent.bittrees.project-registry.v2`. It feeds the project directory, existing
 project APIs, `/catalog.json`, connection configuration, and the standalone MCP service.
-Stable IDs are never reassigned. `chat` remains Chirpy's ID; `chirpy` is an alias.
+Stable IDs are never reassigned. Chat keeps the stable ID `chat`; `chirpy` remains a legacy search alias.
 Mercado includes the local name `marcada`. IDACC lists its site, Manager and Brain
 as components, and The Verse includes its website. Contract repositories are
 components of Capital, Gov, Research, or BAG; archives and the WBTC test token do
