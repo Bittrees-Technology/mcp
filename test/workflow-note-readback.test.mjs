@@ -10,6 +10,7 @@ import {
 import { createWorkflowNoteReadback } from "../src/service/workflow-note-readback.mjs";
 import { createPrivateWorkflowNoteHostReaders } from "../src/service/workflow-note-private-host.mjs";
 import { createCommittedWorkflowNoteTransport } from "../src/service/workflow-note-committed-transport.mjs";
+import { createCommittedCrmNoteConsentTransport } from "../src/service/workflow-note-crm-consent-transport.mjs";
 
 import { workflowNotePostapprovalParameters } from "../src/service/workflow-note-postapproval-consent.mjs";
 import { canonical } from "../src/service/roles-proof.mjs";
@@ -311,7 +312,7 @@ test("wrong second device signature holds without consuming the valid first proo
   assert.equal(f.journal.size, 0);
 });
 
-test("strict signed private readers and fixed Workflows transport compose with the one-use outbox", async () => {
+test("strict signed private readers and fixed source transports compose with the one-use outbox", async () => {
   const f = noteReadbackFixture();
   const phases = [];
   const host = createPrivateWorkflowNoteHostReaders({
@@ -340,17 +341,25 @@ test("strict signed private readers and fixed Workflows transport compose with t
         return result;
       },
     }),
-    async crmPostapprovalRead(input,{signal}) {
-      phases.push("crm");
-      assert.equal(signal.aborted,false);
-      assert.equal(input.body.purpose,"crm-note-delayed-pickup");
-      assert.deepEqual(input.body.assignment,f.a);
-      const {decisionEnvelope}=input;
-      return f.options.readConsent(f.p,{decisionEnvelope,request:decisionEnvelope.decision.request},{
-        ...f.source,
-        reviewExpiresAt:Math.min(f.source.reviewExpiresAt, decisionEnvelope.decision.expiresAt),
-      });
-    },
+    crmPostapprovalRead:createCommittedCrmNoteConsentTransport({
+      enabled:true, pin:f.p, datasetBearer:"ab".repeat(32),
+      async requestPrivateCrm(url,options) {
+        phases.push("crm");
+        assert.equal(url,"https://crm.bittrees.org/api/private/workflow-note-consent/committed");
+        assert.equal(options.signal.aborted,false);
+        const body=JSON.parse(options.body);
+        const decisionEnvelope=JSON.parse(Buffer.from(options.headers["x-bittrees-roles-decision"],"base64url"));
+        assert.equal(body.purpose,"crm-note-delayed-pickup");
+        assert.deepEqual(body.assignment,f.a);
+        const consent=await f.options.readConsent(f.p,{decisionEnvelope,request:decisionEnvelope.decision.request},{
+          ...f.source,
+          reviewExpiresAt:Math.min(f.source.reviewExpiresAt,decisionEnvelope.decision.expiresAt),
+        });
+        const reply=Response.json(consent,{headers:{"cache-control":"no-store"}});
+        Object.defineProperty(reply,"url",{value:url});
+        return reply;
+      },
+    }),
   };
   const joined = createWorkflowNoteReadback({...f.options,...host});
   const offered = await f.invokeWith(joined,"offer");

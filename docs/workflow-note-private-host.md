@@ -60,3 +60,24 @@ No production entry point imports or enables this transport. It is not a CRM
 transport and accepts no CRM bearer, caller URL or permissive fallback. CRM
 issuer route ownership, private binding storage, durable handoff and native
 acceptance, and current owner/device/source approval are separate requirements.
+
+## Committed CRM consent HTTP port
+
+An explicitly configured host can supply `crmPostapprovalRead` using
+`createCommittedCrmNoteConsentTransport`. This client matches the CRM
+private ingress contract for
+`POST https://crm.bittrees.org/api/private/workflow-note-consent/committed`.
+It freezes one reviewed task and original run revision at construction;
+the only request purpose is `crm-note-delayed-pickup` and the only
+destination scope is `crm-task-note-only`. The client accepts no caller URL,
+cookies, generic claim decision, or previous Workflows response. The
+request includes a fresh purpose-specific Roles envelope and the dedicated
+CRM dataset bearer, which stays inside the transport closure and is never
+forwarded to Workflows. Use separately custodied carrier functions.
+
+The CRM port accepts only a matching bounded no-store JSON reply with the
+expected envelope shape. The existing private host then independently
+verifies the CRM signature, exact policy/approval metadata, freshness, and
+deadline. Redirects, deadline loss, malformed responses, and unavailable
+CRM consent are held without retry or fallback. This client is not mounted
+and does not create credentials or presume the CRM route is configured.
