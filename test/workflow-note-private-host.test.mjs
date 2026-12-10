@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createHash, randomUUID, generateKeyPairSync, sign } from "node:crypto";
 import { canonical, DECISION_ENDPOINT, decisionMessage } from "../src/service/roles-proof.mjs";
 import { createPrivateWorkflowNoteHostReaders } from "../src/service/workflow-note-private-host.mjs";
+import { createCommittedWorkflowNoteTransport } from "../src/service/workflow-note-committed-transport.mjs";
+
 import { workflowNoteApprovalDigest, workflowNotePostapprovalParameters } from "../src/service/workflow-note-postapproval-consent.mjs";
 
 const hash = (v) => createHash("sha256").update(canonical(v)).digest("hex");
@@ -185,4 +187,31 @@ test("an independently valid Workflows expiry never extends the separate local a
   await assert.rejects(f.readers.readConsent(f.pin, f.request("crm"), approval), hold);
   f.approval.reviewExpiresAt = now + 4201;
   await assert.rejects(f.readers.readApproval(f.pin, f.request("workflow")), hold);
+});
+
+test("binds the signed approval through the fixed committed HTTP port without touching CRM", async () => {
+  const f = fixture();
+  const proof = f.request("workflow");
+  const calls = [];
+  f.binding.workflowCommittedRead = createCommittedWorkflowNoteTransport({
+    enabled: true, originalRunId: f.pin.originalRunId, connectionId: f.pin.connectionId,
+    originalOperationId: f.pin.originalOperationId, bearer: "fixture-Workflow-only-token".repeat(2),
+    async fetchImpl(url, options) {
+      calls.push(url);
+      assert.equal(options.signal.aborted, false);
+      assert.deepEqual(JSON.parse(Buffer.from(options.headers["x-bittrees-roles-decision"], "base64url")),
+        proof.decisionEnvelope);
+      assert.deepEqual(JSON.parse(options.body), {
+        version: 1, connectionId: f.pin.connectionId, assignment: f.pin.assignment,
+        originalRunId: f.pin.originalRunId, originalRunRevision: f.pin.originalRunRevision,
+        destination: "crm-task-note-only",
+      });
+      const reply = new Response(JSON.stringify(f.approval), {headers:{"content-type":"application/json"}});
+      Object.defineProperty(reply, "url", {value:url});
+      return reply;
+    },
+  });
+  assert.deepEqual(await f.readers.readApproval(f.pin, proof), f.approval);
+  assert.deepEqual(calls, [`https://workflow.bittrees.org/api/task-runs/${f.pin.originalRunId}/note-review/committed`]);
+  assert.deepEqual(f.calls, []);
 });
