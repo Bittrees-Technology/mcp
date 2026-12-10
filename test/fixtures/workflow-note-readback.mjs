@@ -155,6 +155,9 @@ export function noteReadbackFixture() {
       approvalEventCount: 1,
     },
     counts: { roles: 0, source: 0, consent: 0, native: 0 },
+    consumedProofs: new Set(),
+    challengeRoleCounts: [],
+    changeDeviceProof: (proof) => proof,
     journal: new Map(),
     allow: true,
     changeDecision: (d) => d,
@@ -189,6 +192,9 @@ export function noteReadbackFixture() {
         ),
       );
       assert(b.runtimeAttestation?.request?.synthetic === true);
+      // Model the actual Roles one-use authority-request table.
+      if (f.consumedProofs.has(b.request.requestId)) return Response.json({}, {status:409});
+      f.consumedProofs.add(b.request.requestId);
       const decision = f.changeDecision({
         version: 1,
         issuer: "https://roles.bittrees.org",
@@ -345,6 +351,7 @@ export function noteReadbackFixture() {
         return await target[method](caller, a.assignmentId, ...args);
       } catch (error) {
         if (!error.deviceChallenge) throw error;
+        f.challengeRoleCounts.push(f.counts.roles);
         const r = error.deviceChallenge.request;
         assert.equal(r.operationId, a.assignmentId);
         const proof = {
@@ -360,7 +367,7 @@ export function noteReadbackFixture() {
           },
         };
         caller.rolesProof = {
-          proofs: [...(caller.rolesProof?.proofs ?? []), proof],
+          proofs: [...(caller.rolesProof?.proofs ?? []), f.changeDeviceProof(proof, caller.rolesProof?.proofs?.length ?? 0)],
         };
       }
     }

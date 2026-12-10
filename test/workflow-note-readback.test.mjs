@@ -290,3 +290,20 @@ test("one reviewed pin and both verification keys are required before protected 
     assert.equal(f.journal.size, 0);
   }
 });
+
+test("acquires both device signatures before consuming either one-use Roles request", async () => {
+  const f = noteReadbackFixture();
+  assert.equal((await f.invoke("offer")).state, "pending");
+  assert.deepEqual(f.challengeRoleCounts, [0, 0]);
+  assert.equal(f.counts.roles, 2);
+  assert.equal(f.consumedProofs.size, 2);
+});
+
+test("wrong second device signature holds without consuming the valid first proof", async () => {
+  const f = noteReadbackFixture();
+  f.changeDeviceProof = (proof, index) => index === 1 ? {...proof, signature:"bad"} : proof;
+  assert.deepEqual(await f.invoke("offer"), {state:"held"});
+  assert.equal(f.counts.roles, 0);
+  assert.equal(f.counts.source, 0);
+  assert.equal(f.journal.size, 0);
+});

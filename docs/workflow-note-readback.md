@@ -127,3 +127,14 @@ with a retained journal. Runtime attestation is an explicit synthetic stub, not
 real enrollment evidence. A separate private composition exercises the actual
 native `AssignmentService.tick()` entry point with held review responses; no
 native app, CRM mutation, model or external request is needed.
+
+### Paired device challenges and one-use decisions
+
+Before contacting Roles, the adapter gathers both distinct device signatures:
+the exact delayed-pickup consent purpose and the exact committed-read purpose.
+While either is missing, it asks the device for only that purpose and consumes
+no authority request. Each supplied proof must match the pinned scope, its
+own purpose digest, and its own request ID, with a valid local possession
+signature. Actual Roles still verifies runtime attestation and consumes each
+request ID at admission. If a submitted pair is rejected or the outcome is
+uncertain, do not replay used request IDs or create another handoff operation.

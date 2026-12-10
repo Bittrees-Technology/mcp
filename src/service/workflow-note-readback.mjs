@@ -1,6 +1,6 @@
 import { createHash, createPublicKey, randomUUID } from "node:crypto";
 import { authorize } from "./engine.mjs";
-import { canonical, verifyDecision } from "./roles-proof.mjs";
+import { canonical, DECISION_ENDPOINT, requestMessage, verifyDecision, verifyEd25519 } from "./roles-proof.mjs";
 import {
   workflowNotePostapprovalParameters,
   verifyWorkflowNotePostapprovalConsent,
@@ -240,6 +240,41 @@ export function createWorkflowNoteReadback({
     );
     return p;
   };
+  async function requireDevicePair(actor, p, scope, purposes) {
+    const proofs = actor.rolesProof?.proofs ?? (actor.rolesProof ? [actor.rolesProof] : []);
+    require(Array.isArray(proofs) && proofs.length <= purposes.length);
+    const expected = new Map(purposes.map((parameters) => [digest(parameters), parameters]));
+    const found = new Set(), requestIds = new Set();
+    const publicKey = rolesConsumer.bindings.find((binding) => binding.id === p.bindingId).publicKey;
+    for (const proof of proofs) {
+      const r = proof?.request;
+      const attestation = proof?.attestation;
+      const now = clock();
+      require(r?.version === 1 && r.source === "mcp.bittrees.org" && r.audience === DECISION_ENDPOINT &&
+        r.stage === scope.stage && r.project === scope.project && r.action === scope.action &&
+        r.resource === scope.resource && r.operationId === scope.operationId &&
+        r.principal === p.assignment.principal && r.credentialId === p.credentialId &&
+        r.tenant === p.tenant && r.workspace === p.workspace && r.leaseId === p.runtimeLeaseId &&
+        r.runtimeBindingDigest === p.runtimeBindingDigest && r.delegationId === null &&
+        uuid(r.requestId) && !requestIds.has(r.requestId) &&
+        integer(r.issuedAt) && Math.abs(now - r.issuedAt) <= 15000 &&
+        expected.has(r.parametersDigest) && !found.has(r.parametersDigest) &&
+        attestation?.request && typeof attestation.signature === "string" &&
+        JSON.stringify(attestation).length <= 4096 &&
+        verifyEd25519(requestMessage(r), proof.signature, publicKey));
+      found.add(r.parametersDigest);
+      requestIds.add(r.requestId);
+    }
+    const missing = [...expected].find(([hash]) => !found.has(hash));
+    if (missing) {
+      // Ask the real RolesConsumer for this exact device challenge with no
+      // proof. Its device-held branch returns the local challenge before any
+      // remote decision (which would irrevocably consume a request ID).
+      const unsignedActor = {...actor, rolesProof: undefined};
+      await rolesConsumer.execute(unsignedActor, p.bindingId, scope, missing[1], reject);
+      reject();
+    }
+  }
   async function inspect(actor, id) {
     if (!wired()) return held();
     try {
@@ -304,17 +339,23 @@ export function createWorkflowNoteReadback({
         kind: "task",
         assignmentId: id,
       });
+      const scope = {
+        project: "workflow",
+        resource: "workflow:" + p.assignment.workflowId,
+        action: "workflow:claim",
+        operationId: id,
+        stage: "execute",
+        deviceChallenge: true,
+      };
+      // Roles decisions consume their request IDs. Requesting the second
+      // challenge after the first decision would make a correct resubmission
+      // fail replay detection before it can ever read either source.
+      await requireDevicePair(actor, p, scope, [consentParameters, auth.parameters]);
+      current();
       return await rolesConsumer.execute(
         actor,
         p.bindingId,
-        {
-          project: "workflow",
-          resource: "workflow:" + p.assignment.workflowId,
-          action: auth.action,
-          operationId: id,
-          stage: "execute",
-          deviceChallenge: true,
-        },
+        scope,
         consentParameters,
         async (_params, consentEnvelope, consentContext) => {
           const freshFor = (decisionEnvelope, parameters) => {
@@ -345,14 +386,7 @@ export function createWorkflowNoteReadback({
           return await rolesConsumer.execute(
             actor,
             p.bindingId,
-            {
-              project: "workflow",
-              resource: "workflow:" + p.assignment.workflowId,
-              action: "workflow:claim",
-              operationId: id,
-              stage: "execute",
-              deviceChallenge: true,
-            },
+            scope,
             auth.parameters,
             async (_readParams, envelope, proofContext) => {
               const freshBoth = () => {
