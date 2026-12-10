@@ -1,0 +1,45 @@
+# Private Workflow note source readers (not mounted)
+
+This opt-in composition boundary supplies only the committed Workflows and
+postapproval CRM readers to a separately reviewed note handoff. No production
+entry point imports it. It has no defaults that make requests, no public API
+or discovery tool, and no credentials, environment knobs, database schema,
+scheduler or deployment changes.
+
+The host must inject a **single current exact private binding** read from its
+own tenant-bound registry. A binding ties the original operation and run,
+assignment digest, workspace, connection, principal, credential, policy,
+runtime lease, owner, caller scope, explicit note-only permission and unchanged
+original source deadline. Its revision must advance on any change; revocation
+and replacements are checked before and after each source read. Absence or
+uncertainty holds and does not fall back to a general task finish.
+
+Provide two separately custodied read-only transports. Each receives only
+the exact body and a signed Roles decision envelope for its own purpose:
+- Workflow: POST the protected committed readback implemented in independently
+  verified staged Workflows source for the original run. No deployed
+  availability is asserted here. Use the existing Workflow-only service credential, no query or cookies.
+- CRM: call the private refreshed postapproval consent issuer with the existing
+  exact dataset bearer. CRM must independently check fresh committed state via
+  its own authorized Workflows readback; never use caller-supplied state.
+
+Keep credentials inside the transport closures and validate the mapped server
+identity, bounded response, no redirect, finite timeout, status and JSON.
+The transport returns only parsed source-specific metadata; it never exposes
+arbitrary fetch or caller-supplied URL selection. This module revalidates
+signed purpose, exact lease and scope, and absolute deadlines. It does not
+grant authority, hold an app credential, open a connection, or claim that
+remote revocation can be observed instantaneously.
+
+In the verified staged Workflows handler, SQL bounds returned
+`reviewExpiresAt` by the original review, device and owner-authority
+deadlines and this read's signed Roles decision. The host checks that
+projection against the latter deadline without rewriting it. The source does
+not know the host registry's cutoff or original CRM consent window. Local
+timeouts and pre/post-read checks enforce those separately; the refreshed
+CRM proof must fit their minimum as well as the independent source deadline.
+The host never treats the Workflows projection alone as permission to run.
+
+The verifying handoff
+still must validate native acceptance, keep the original ID, and independently
+check a real source receipt before recording completion.
