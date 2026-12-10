@@ -43,3 +43,20 @@ The host never treats the Workflows projection alone as permission to run.
 The verifying handoff
 still must validate native acceptance, keep the original ID, and independently
 check a real source receipt before recording completion.
+
+## Committed Workflows HTTP port
+
+An explicitly configured host can supply `workflowCommittedRead` using
+`createCommittedWorkflowNoteTransport`. The factory requires the one original
+run, connection, and operation plus a dedicated Workflow-only service bearer.
+It uses only the canonical committed readback path, sends the already-verified
+Roles envelope in the exact source header, disallows redirects and ambient
+credentials, and bounds the response stream (24 KB) and time (at most five
+seconds and no longer than the enclosing host's signal). It never retries;
+transport errors hold without exposing upstream details. The surrounding host
+must still verify authorization, revision, freshness and the full response.
+
+No production entry point imports or enables this transport. It is not a CRM
+transport and accepts no CRM bearer, caller URL or permissive fallback. CRM
+issuer route ownership, private binding storage, durable handoff and native
+acceptance, and current owner/device/source approval are separate requirements.
