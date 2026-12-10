@@ -81,3 +81,21 @@ verifies the CRM signature, exact policy/approval metadata, freshness, and
 deadline. Redirects, deadline loss, malformed responses, and unavailable
 CRM consent are held without retry or fallback. This client is not mounted
 and does not create credentials or presume the CRM route is configured.
+
+## Latency and recovery boundary
+
+The synthetic source-to-outbox trace instruments offer, publish and the
+native broker's subsequent inspect separately. Each currently incurs the
+two distinct Roles decisions, one direct Workflows committed read and
+one CRM consent call, whose independent Workflows readback and authority
+delivery run twice around the source transaction. Publish additionally
+requires a positive native journal read. Production timing is not proved.
+The synthetic overrun retains the original ticket/deadline and holds
+rather than publishing a new handoff or extending the lease.
+
+The native acceptance read must use a private, native-initiated channel,
+including original operation, exact handoff/pin/epoch, bounded freshness
+and independently authenticated native session identity. A failed
+transport is unknown, never positive journal absence. On the Workflows
+side an already-committed approval must reconcile by its original receipt;
+do not retry the paused source path as if the approval had never happened.
