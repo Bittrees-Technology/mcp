@@ -8,6 +8,9 @@ import {
   verify,
 } from "node:crypto";
 import { createWorkflowNoteReadback } from "../src/service/workflow-note-readback.mjs";
+import { createPrivateWorkflowNoteHostReaders } from "../src/service/workflow-note-private-host.mjs";
+import { createCommittedWorkflowNoteTransport } from "../src/service/workflow-note-committed-transport.mjs";
+
 import { workflowNotePostapprovalParameters } from "../src/service/workflow-note-postapproval-consent.mjs";
 import { canonical } from "../src/service/roles-proof.mjs";
 import { noteReadbackFixture } from "./fixtures/workflow-note-readback.mjs";
@@ -306,4 +309,54 @@ test("wrong second device signature holds without consuming the valid first proo
   assert.equal(f.counts.roles, 0);
   assert.equal(f.counts.source, 0);
   assert.equal(f.journal.size, 0);
+});
+
+test("strict signed private readers and fixed Workflows transport compose with the one-use outbox", async () => {
+  const f = noteReadbackFixture();
+  const phases = [];
+  const host = createPrivateWorkflowNoteHostReaders({
+    enabled: true, clock: f.now, decisionKey: f.consumer.decisionKey, crmPublicKey: f.options.crmPublicKey,
+    readBinding: () => binding,
+  });
+  const binding = {
+    ...f.p, enabled:true, revoked:false, revision:1, principal:f.a.principal,
+    assignmentDigest:createHash("sha256").update(canonical(f.a)).digest("hex"),
+    workflowCommittedRead:createCommittedWorkflowNoteTransport({
+      enabled:true, originalRunId:f.p.originalRunId, connectionId:f.p.connectionId,
+      originalOperationId:f.p.originalOperationId, bearer:"synthetic-Workflow-bearer".repeat(2),
+      async fetchImpl(url, options) {
+        phases.push("workflow");
+        assert.equal(url, `https://workflow.bittrees.org/api/task-runs/${f.p.originalRunId}/note-review/committed`);
+        assert.equal(options.signal.aborted,false);
+        const decisionEnvelope = JSON.parse(Buffer.from(options.headers["x-bittrees-roles-decision"], "base64url"));
+        const body = JSON.parse(options.body);
+        assert.equal(body.originalRunId,f.p.originalRunId);
+        assert.deepEqual(body.assignment,f.a);
+        const result = Response.json({
+          ...f.source,
+          reviewExpiresAt: Math.min(f.source.reviewExpiresAt,decisionEnvelope.decision.expiresAt),
+        });
+        Object.defineProperty(result,"url",{value:url});
+        return result;
+      },
+    }),
+    async crmPostapprovalRead(input,{signal}) {
+      phases.push("crm");
+      assert.equal(signal.aborted,false);
+      assert.equal(input.body.purpose,"crm-note-delayed-pickup");
+      assert.deepEqual(input.body.assignment,f.a);
+      const {decisionEnvelope}=input;
+      return f.options.readConsent(f.p,{decisionEnvelope,request:decisionEnvelope.decision.request},{
+        ...f.source,
+        reviewExpiresAt:Math.min(f.source.reviewExpiresAt, decisionEnvelope.decision.expiresAt),
+      });
+    },
+  };
+  const joined = createWorkflowNoteReadback({...f.options,...host});
+  const offered = await f.invokeWith(joined,"offer");
+  assert.equal(offered.state,"pending");
+  assert.deepEqual(f.challengeRoleCounts,[0,0]);
+  assert.deepEqual(phases,["workflow","crm"]);
+  assert.equal(f.counts.roles,2);
+  assert.equal(f.journal.size,1);
 });
