@@ -302,6 +302,7 @@ test("schema and parser reject unknown/secret fields, infinite/absent expiry, br
     (c) => (c.expiresAt = Infinity),
     (c) => delete c.completionApproval,
     (c) => (c.workSelector.works = []),
+    (c) => (c.workSelector.requiredRoleResource = "project:crm:role:"),
     (c) => c.workSelector.works.push(c.workSelector.works[0]),
     (c) => (c.workSelector.all = true),
     (c) => (c.liveExecution = "verified"),

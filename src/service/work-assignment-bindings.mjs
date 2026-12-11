@@ -76,6 +76,7 @@ export function validateWorkAssignmentBindings(
       s.source !== "crm" ||
       !text(s.requiredRoleResource) ||
       !s.requiredRoleResource.startsWith("project:crm:role:") ||
+      s.requiredRoleResource.length <= "project:crm:role:".length ||
       !Array.isArray(s.works) ||
       s.works.length < 1 ||
       s.works.length > 60
