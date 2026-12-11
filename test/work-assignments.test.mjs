@@ -166,6 +166,7 @@ function fixture() {
     save: () => {
       env.MCP_WORK_ASSIGNMENTS_JSON = JSON.stringify([c]);
     },
+    now: () => now,
     advance: (ms) => {
       now += ms;
     },
@@ -238,7 +239,7 @@ test("wrong actor, tenant, exact role resource, work revision or workflow fails 
 test("expired binding, changed principal and revoked or changed delegation deny without legacy fallback", async () => {
   for (const change of [
     (f) => {
-      f.c.expiresAt = Date.now() - 1;
+      f.c.expiresAt = f.now() - 1;
       f.save();
     },
     (f) => (f.rolesConsumer.bindings[0].principal = "agent:" + randomUUID()),
@@ -283,7 +284,7 @@ test("completion preparation needs its own finite approval, and still cannot mar
   f.c.completionApproval = {
     approved: true,
     approvalRef: "review-1",
-    approvedAt: Date.now(),
+    approvedAt: f.now(),
     expiresAt: f.c.expiresAt,
   };
   f.save();
