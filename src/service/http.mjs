@@ -88,6 +88,7 @@ export function createMcpHandler({
   privateReads,
   taskSync,
   crmAssignments,
+  workAssignments,
   workflowDevices,
   catalog = CATALOG,
   release = "development",
@@ -179,6 +180,7 @@ export function createMcpHandler({
           sensitiveActions: sourceConnections?.connections.length ? "configured-source-authorization-required" : "not-configured",
           aiAutomation: aiConnections ? "configured-not-end-to-end-verified" : "not-configured",
           scheduler: await operations.snapshot(),
+          workAssignments: workAssignments?.health() ?? {state:"disabled",configuredBindings:0,liveExecution:"not-verified"},
           rolesExecution: rolesReadiness ?? {consumerEnforcement:"not-integrated"},
         });
       }
