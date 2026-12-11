@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "reviewedAt": "2026-12-11T00:37:38.458Z",
+  "reviewedAt": "2026-12-11T15:45:47.671Z",
   "connections": [
     {
       "projectId": "agent",
@@ -390,9 +390,9 @@
     {
       "projectId": "agent",
       "state": "synced",
-      "sourceRevision": "6e7afcb8a6f7fcec73de57f5bb9d1f6511c225b0",
+      "sourceRevision": "32851cff724c7bbdb39c9fab0ecf65573836cbf9",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 4
     },
     {
@@ -400,7 +400,7 @@
       "state": "synced",
       "sourceRevision": "81d645c52aea6fb95c38a14915bff6175e797e8b1afea5e8727ff03cc80f2b7e",
       "revisionType": "manifest-sha256",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 0
     },
     {
@@ -408,7 +408,7 @@
       "state": "synced",
       "sourceRevision": "8fcf04bf9c985e448f24aa4a08b2eb17ed52af9d",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 3
     },
     {
@@ -416,15 +416,15 @@
       "state": "synced",
       "sourceRevision": "1b9255cda87838f4beb651c28a0626ba67f82bcc",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 0
     },
     {
       "projectId": "bittrees-research",
       "state": "synced",
-      "sourceRevision": "6ff99d6e8a0fc9da009e35f6ec59eb84c72d124e",
+      "sourceRevision": "046ece239193ad5e18cfe3ee9176416bf1d8068e",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 0
     },
     {
@@ -432,7 +432,7 @@
       "state": "synced",
       "sourceRevision": "593a994eaba6a5a8df66593c59c2f8d444ed9d8c",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 0
     },
     {
@@ -440,7 +440,7 @@
       "state": "synced",
       "sourceRevision": "33ef6c0807423fcf214c01f6e3dd670dbf373829",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 0
     },
     {
@@ -448,7 +448,7 @@
       "state": "synced",
       "sourceRevision": "f3382a09fb89db7374aafacdcb68233f274236b5",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 4
     },
     {
@@ -456,7 +456,7 @@
       "state": "synced",
       "sourceRevision": "5d52ffd8e352c1681cd17a1989b62185b2383d0b",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 0
     },
     {
@@ -464,7 +464,7 @@
       "state": "synced",
       "sourceRevision": "bb0c534aa033fef54d6ca0481935afe2be6ef7e7b383c9e5cb0358e38b42823b",
       "revisionType": "manifest-sha256",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 3
     },
     {
@@ -472,7 +472,7 @@
       "state": "synced",
       "sourceRevision": "0e73ad325143286cf97cee9e19f3b793cb8fdacc269147d47f9ae52b40ba2431",
       "revisionType": "manifest-sha256",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 2
     },
     {
@@ -480,15 +480,15 @@
       "state": "synced",
       "sourceRevision": "80a49efbbed0d78f792374522f6000b7b56a91ad3d8ea20e1e138f486dbf7153",
       "revisionType": "manifest-sha256",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 0
     },
     {
       "projectId": "crm",
       "state": "synced",
-      "sourceRevision": "59f2be4c7a3710df06c7830476468998609bf129",
+      "sourceRevision": "8e3636cbf7fa5ff5531f52861317fb2ded7418ca",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 21
     },
     {
@@ -496,7 +496,7 @@
       "state": "synced",
       "sourceRevision": "a8e98650a75048c6dc4cb7b496ec5fadeffd829a",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 3
     },
     {
@@ -504,7 +504,7 @@
       "state": "synced",
       "sourceRevision": "225941030c68841997f24143b7e79091039614b9",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 3
     },
     {
@@ -512,7 +512,7 @@
       "state": "synced",
       "sourceRevision": "fbfd198a1b6e2ea8f9cb042c5c93c43046627b27",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 0
     },
     {
@@ -520,7 +520,7 @@
       "state": "synced",
       "sourceRevision": "37e0de64f3fc6ba661e5839506b82b6b989ee8fa",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 0
     },
     {
@@ -528,15 +528,15 @@
       "state": "synced",
       "sourceRevision": "c1dba81f86348ea5aa13f2ef360e2fcc6017b8de",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 0
     },
     {
       "projectId": "mcp",
       "state": "synced",
-      "sourceRevision": "a502ac74559da7c4881e134d52b68826825a9329",
+      "sourceRevision": "a27bc2296f880146dfde782695e380f691a94ad2",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 12
     },
     {
@@ -544,15 +544,15 @@
       "state": "synced",
       "sourceRevision": "1681174971702b007ab8d48fc5a113e59f027fb80478b683e3981f15f26d1165",
       "revisionType": "manifest-sha256",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 6
     },
     {
       "projectId": "news",
       "state": "synced",
-      "sourceRevision": "37173e1cd9f5f2ed78c4db5668d8a25648a4809f",
+      "sourceRevision": "f6b59f070115a1403f6f46735e03b862d2a920ab",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 23
     },
     {
@@ -560,15 +560,15 @@
       "state": "synced",
       "sourceRevision": "4afd8be954f826863446bcd167dd3870f1b03c7ca6f75cbe30a476d45b117e21",
       "revisionType": "manifest-sha256",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 6
     },
     {
       "projectId": "ai",
       "state": "synced",
-      "sourceRevision": "0ea10d0a58cdc6c041f8583e51c5d78f26352031",
+      "sourceRevision": "170a57bb65cbdff2f99975ca050fd0d22207a97d",
       "revisionType": "git-commit",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 0
     },
     {
@@ -576,7 +576,7 @@
       "state": "synced",
       "sourceRevision": "c1fd79a8762f28b03c42fa1e85cd6d1ed611147da619a9ac4a7de9894258b560",
       "revisionType": "manifest-sha256",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 3
     },
     {
@@ -584,7 +584,7 @@
       "state": "synced",
       "sourceRevision": "213b24777762614796547ddeaff9f635b2b21fa26e264aebe6a93085218c9e9a",
       "revisionType": "manifest-sha256",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 0
     },
     {
@@ -592,7 +592,7 @@
       "state": "synced",
       "sourceRevision": "2ab25278b03a0b37e97c69cbe6cc0cb449dcfbd68ab03c0b8e251792ad59c6ca",
       "revisionType": "manifest-sha256",
-      "checkedAt": "2026-12-11T00:37:38.458Z",
+      "checkedAt": "2026-12-11T15:45:47.671Z",
       "toolCount": 16
     }
   ]
