@@ -39,7 +39,7 @@
       },
       "source": {
         "revision": "32851cff724c7bbdb39c9fab0ecf65573836cbf9",
-        "observedAt": "2026-12-11T15:23:23.778Z",
+        "observedAt": "2026-12-12T03:51:02.928Z",
         "manifestPath": "bittrees.project.json"
       },
       "lifecycle": "preview",
@@ -1174,8 +1174,8 @@
         "contactStatus": "pending"
       },
       "source": {
-        "revision": "297c09ffca94b0dc0070473951f31c6ff7705f25",
-        "observedAt": "2026-12-11T15:23:23.778Z",
+        "revision": "9a63e22c1ba48fd8cf7cb9076f99b7522867e983",
+        "observedAt": "2026-12-12T03:51:02.928Z",
         "manifestPath": "bittrees.project.json"
       },
       "lifecycle": "active",
@@ -1504,12 +1504,68 @@
         }
       ],
       "authScopes": []
+    },
+    {
+      "id": "treeswap",
+      "name": "TreeSwap",
+      "summary": "Intent-based swaps between Bitcoin Lightning and Bittrees BIT.",
+      "lanes": [
+        "capital-treasury",
+        "research"
+      ],
+      "availability": "public-site",
+      "repositoryUrl": "https://github.com/Bittrees-Technology/treeswap",
+      "publicUrl": "https://treeswap.bittrees.org",
+      "sourceEvidence": [
+        "repository README",
+        "docs/PROTOCOL.md",
+        "docs/PRODUCTION_READINESS.md",
+        "https://treeswap.bittrees.org"
+      ],
+      "aliases": [],
+      "affiliation": "bittrees",
+      "approval": "pending",
+      "components": [],
+      "affiliationEvidence": [
+        "Explicit owner direction to publish the TreeSwap application under the Bittrees Technology organization.",
+        "https://github.com/Bittrees-Technology/treeswap/blob/main/README.md"
+      ],
+      "owner": {
+        "repositoryController": "Bittrees-Technology",
+        "accountableContact": null,
+        "contactStatus": "pending"
+      },
+      "source": {
+        "revision": "510b002754688310e0a57d8111c4a07b8366a27c",
+        "observedAt": "2026-12-12T03:51:02.928Z",
+        "manifestPath": "bittrees.project.json"
+      },
+      "lifecycle": "preview",
+      "health": {
+        "status": "unverified",
+        "checkedAt": null
+      },
+      "adapter": {
+        "type": "catalog-resource",
+        "status": "ready",
+        "privateReads": "not-implemented",
+        "actions": "not-implemented"
+      },
+      "capabilities": [
+        {
+          "id": "project.context",
+          "kind": "resource",
+          "scope": "public:catalog",
+          "status": "ready"
+        }
+      ],
+      "authScopes": []
     }
   ],
   "sync": {
     "state": "reconciled",
-    "lastAttemptAt": "2026-12-11T15:23:23.778Z",
-    "lastSuccessAt": "2026-12-11T15:23:23.778Z",
+    "lastAttemptAt": "2026-12-12T03:51:02.928Z",
+    "lastSuccessAt": "2026-12-12T03:51:02.928Z",
     "errors": []
   },
   "excludedComponents": [
