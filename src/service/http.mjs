@@ -1,7 +1,7 @@
 import {MANAGEMENT_TOOLS} from "./operation-registry.mjs";
 import {toolDirectory} from "./tool-directory.mjs";
 import { Operations } from "./operations.mjs";
-import {serviceStatus,statusPage} from "./status.mjs";
+import {rolesExecutionStatus,serviceStatus,statusPage} from "./status.mjs";
 import { functionCatalog } from "../ecosystem/tool-coverage.mjs";
 import { checkWorkflowAuthority, activeExpiry } from "./workflow-authority.mjs";
 import { createHash, timingSafeEqual } from "node:crypto";
@@ -181,7 +181,7 @@ export function createMcpHandler({
           aiAutomation: aiConnections ? "configured-not-end-to-end-verified" : "not-configured",
           scheduler: await operations.snapshot(),
           workAssignments: workAssignments?.health() ?? {state:"disabled",configuredBindings:0,liveExecution:"not-verified"},
-          rolesExecution: rolesReadiness ?? {consumerEnforcement:"not-integrated"},
+          rolesExecution: rolesExecutionStatus(rolesReadiness),
         });
       }
       if (path === "/mcp-docs" && ["GET","HEAD"].includes(req.method)) return send(302,undefined,"text/plain",{Location:"/connect#client-help"});
