@@ -14,13 +14,24 @@ export function projectCapabilities(catalog,{directory=functionCatalog(catalog.p
    execution:p.id==='mcp'?'public-discovery-available':p.approval!=='approved'?'pending-review':tools.length?'source-connection-required':'public-context-only'};
  });
 }
-export function verificationEvidence({release,policyRevision,clock=Date.now}={}){
+// Only a reviewed local acceptance record can attest to signed end-to-end execution.
+// Roles health supplies policy context, never the attestation itself.
+export function executionVerification(execution, {release, roles, now}) {
+ const valid = execution?.signedRolesExecutionVerified === true && execution.passed === true
+   && roles?.state === 'observed' && roles.mcpPolicyActivated === true
+   && release && execution.release === release
+   && roles.policyRevision && execution.policyRevision === roles.policyRevision
+   && typeof execution.scope === 'string' && execution.scope.trim()
+   && Date.parse(execution.checkedAt) <= now && Date.parse(execution.expiresAt) > now;
+ if (!valid) return {state:'not-verified', nextStep:'Record an approved signed Roles execution test for the current release and policy. Evidence never grants access.'};
+ return {state:'verified-for-recorded-scope', signedRolesExecutionVerified:true,
+   checkedAt:execution.checkedAt, expiresAt:execution.expiresAt, scope:execution.scope};
+}
+export function verificationEvidence({release,roles,clock=Date.now}={}){
  const data=read('verification-evidence'),now=clock();
  const current=e=>Boolean(e?.passed&&Date.parse(e.checkedAt)<=now&&Date.parse(e.expiresAt)>now);
- const execution=data.execution;
- const validExecution=current(execution)&&execution.release===release&&execution.policyRevision===policyRevision;
  const migrations=new URL('../../migrations/',import.meta.url);
  const schemaDigest=createHash('sha256').update(Buffer.concat(readdirSync(migrations).filter(n=>n.endsWith('.sql')).sort().map(n=>readFileSync(new URL(n,migrations))))).digest('hex');
- return {execution:{state:validExecution?'verified-for-recorded-scope':'not-verified',...(validExecution?{checkedAt:execution.checkedAt,expiresAt:execution.expiresAt,scope:execution.scope}:{}),nextStep:'Record an approved scoped acceptance test for the current release and policy; evidence never grants access.'},
+ return {execution:executionVerification(data.execution,{release,roles,now}),
   recovery:{state:current(data.recovery)&&data.recovery.schemaDigest===schemaDigest?'restore-verified-for-recorded-schema':'restore-verification-expired-or-schema-changed',checkedAt:data.recovery?.checkedAt,expiresAt:data.recovery?.expiresAt,scope:data.recovery?.scope,evidenceDigest:data.recovery?.evidenceDigest}};
 }
