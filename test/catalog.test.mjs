@@ -221,7 +221,7 @@ test("configuration and UI use the same selection revision and do not imply live
 });
 
  test("owner-excluded products cannot be published or restored by manifest sync", () => {
-  const excluded = ["bitlogic", "bittrees-vault", "skillmesh", "metatokens", "wallet", "treeswap", "builders-advocacy-group", "mycloud", "node"];
+  const excluded = ["bitlogic", "bittrees-vault", "skillmesh", "metatokens", "wallet", "builders-advocacy-group", "mycloud", "node"];
   for (const id of excluded) {
     assert.ok(!CATALOG.projects.some(p => p.id === id));
     assert.equal(resolveSelection(CATALOG, profile(`mode=selected&projects=${id}`)).projects.length, 0);
@@ -230,4 +230,12 @@ test("configuration and UI use the same selection revision and do not imply live
     assert.ok(result.report.errors.length);
     assert.ok(!result.catalog.projects.some(p => p.id === id));
   }
+});
+
+test("approved preview projects are selectable", () => {
+  const treeswap = CATALOG.projects.find(p => p.id === "treeswap");
+  assert.ok(treeswap);
+  assert.equal(treeswap.approval, "approved");
+  assert.equal(treeswap.lifecycle, "preview");
+  assert.equal(resolveSelection(CATALOG, profile("mode=selected&projects=treeswap")).projects.length, 1);
 });

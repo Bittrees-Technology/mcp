@@ -16,6 +16,69 @@
       "branch": "main",
       "manifestPath": "bittrees.project.json",
       "enabled": true
+    },
+    {
+      "id": "treeswap",
+      "repository": "Bittrees-Technology/treeswap",
+      "branch": "main",
+      "manifestPath": "bittrees.project.json",
+      "enabled": true,
+      "approvedTemplate": {
+        "id": "treeswap",
+        "name": "TreeSwap",
+        "summary": "Intent-based swaps between Bitcoin Lightning and Bittrees BIT.",
+        "lanes": [
+          "capital-treasury",
+          "research"
+        ],
+        "availability": "public-site",
+        "repositoryUrl": "https://github.com/Bittrees-Technology/treeswap",
+        "publicUrl": "https://treeswap.bittrees.org",
+        "sourceEvidence": [
+          "repository README",
+          "docs/PROTOCOL.md",
+          "docs/PRODUCTION_READINESS.md",
+          "https://treeswap.bittrees.org"
+        ],
+        "aliases": [],
+        "affiliation": "bittrees",
+        "approval": "approved",
+        "components": [],
+        "affiliationEvidence": [
+          "Explicit owner direction to publish the TreeSwap application under the Bittrees Technology organization.",
+          "https://github.com/Bittrees-Technology/treeswap/blob/main/README.md"
+        ],
+        "owner": {
+          "repositoryController": "Bittrees-Technology",
+          "accountableContact": null,
+          "contactStatus": "pending"
+        },
+        "source": {
+          "revision": null,
+          "observedAt": "2026-12-12T00:00:00.000Z",
+          "manifestPath": "bittrees.project.json"
+        },
+        "lifecycle": "preview",
+        "health": {
+          "status": "unverified",
+          "checkedAt": null
+        },
+        "adapter": {
+          "type": "catalog-resource",
+          "status": "ready",
+          "privateReads": "not-implemented",
+          "actions": "not-implemented"
+        },
+        "capabilities": [
+          {
+            "id": "project.context",
+            "kind": "resource",
+            "scope": "public:catalog",
+            "status": "ready"
+          }
+        ],
+        "authScopes": []
+      }
     }
   ]
 }
