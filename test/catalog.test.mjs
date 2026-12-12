@@ -232,10 +232,10 @@ test("configuration and UI use the same selection revision and do not imply live
   }
 });
 
-test("reapproved preview projects remain ineligible until catalog approval", () => {
+test("approved preview projects are selectable", () => {
   const treeswap = CATALOG.projects.find(p => p.id === "treeswap");
   assert.ok(treeswap);
-  assert.equal(treeswap.approval, "pending");
+  assert.equal(treeswap.approval, "approved");
   assert.equal(treeswap.lifecycle, "preview");
-  assert.equal(resolveSelection(CATALOG, profile("mode=selected&projects=treeswap")).projects.length, 0);
+  assert.equal(resolveSelection(CATALOG, profile("mode=selected&projects=treeswap")).projects.length, 1);
 });
