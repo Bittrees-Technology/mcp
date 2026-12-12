@@ -39,7 +39,7 @@
       },
       "source": {
         "revision": "32851cff724c7bbdb39c9fab0ecf65573836cbf9",
-        "observedAt": "2026-12-12T04:15:13.402Z",
+        "observedAt": "2026-12-12T05:18:58.610Z",
         "manifestPath": "bittrees.project.json"
       },
       "lifecycle": "preview",
@@ -1175,7 +1175,7 @@
       },
       "source": {
         "revision": "9a63e22c1ba48fd8cf7cb9076f99b7522867e983",
-        "observedAt": "2026-12-12T04:15:13.402Z",
+        "observedAt": "2026-12-12T05:18:58.610Z",
         "manifestPath": "bittrees.project.json"
       },
       "lifecycle": "active",
@@ -1524,7 +1524,7 @@
       ],
       "aliases": [],
       "affiliation": "bittrees",
-      "approval": "pending",
+      "approval": "approved",
       "components": [],
       "affiliationEvidence": [
         "Explicit owner direction to publish the TreeSwap application under the Bittrees Technology organization.",
@@ -1536,8 +1536,8 @@
         "contactStatus": "pending"
       },
       "source": {
-        "revision": "5d6e6e040240808af2bddc9e421f5375e7245628",
-        "observedAt": "2026-12-12T04:15:13.402Z",
+        "revision": "3620469c6e6df4483efbafe6cdf7ef2ff5c5c981",
+        "observedAt": "2026-12-12T05:18:58.610Z",
         "manifestPath": "bittrees.project.json"
       },
       "lifecycle": "preview",
@@ -1564,8 +1564,8 @@
   ],
   "sync": {
     "state": "reconciled",
-    "lastAttemptAt": "2026-12-12T04:15:13.402Z",
-    "lastSuccessAt": "2026-12-12T04:15:13.402Z",
+    "lastAttemptAt": "2026-12-12T05:18:58.610Z",
+    "lastSuccessAt": "2026-12-12T05:18:58.610Z",
     "errors": []
   },
   "excludedComponents": [
