@@ -1,19 +1,14 @@
 {
   "state": "reconciled",
-  "lastAttemptAt": "2026-12-12T03:51:02.928Z",
-  "lastSuccessAt": "2026-12-12T03:51:02.928Z",
+  "lastAttemptAt": "2026-12-12T04:15:13.402Z",
+  "lastSuccessAt": "2026-12-12T04:15:13.402Z",
   "errors": [],
   "changes": [
     {
-      "id": "mcp",
-      "revision": "9a63e22c1ba48fd8cf7cb9076f99b7522867e983",
-      "change": "updated"
-    },
-    {
       "id": "treeswap",
-      "revision": "510b002754688310e0a57d8111c4a07b8366a27c",
-      "change": "added"
+      "revision": "5d6e6e040240808af2bddc9e421f5375e7245628",
+      "change": "updated"
     }
   ],
-  "revision": "f19796b58e7aebf4f66ff11f2fb10eda39a0481e26b101af3092e9905b9aa7d8"
+  "revision": "26807b422d96bcd21020edea9cfe5c545b148a587931d1e00a6f0694d43bcef9"
 }
