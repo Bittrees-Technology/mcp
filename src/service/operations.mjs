@@ -27,11 +27,10 @@ export class Operations {
     }
   }
   async snapshot() {
-    return this.store.transaction(state=>{
-      const now=this.clock(),w=state.operations?.worker;
+    const render=(w,deferredOccurrences)=>{
+      const now=this.clock();
       const age=w?.lastSuccessAt?Math.max(0,now-w.lastSuccessAt):null;
       const samples=w?.samples??[];
-      const deferredOccurrences=Object.values(state.runs).filter(r=>r.status==="deferred").length;
       return {state:!w?'not-observed':w.state==='failed'?'failed':w.state==='running'&&w.leaseUntil<=now?'stalled':age===null?'awaiting-first-success':age>STALE_MS?'stale':'healthy',
         scheduledState:!w?.lastCronSuccessAt?'not-observed':now-w.lastCronSuccessAt>STALE_MS?'stale':'healthy',
         lastScheduledSuccessAt:w?.lastCronSuccessAt??null,expectedIntervalSeconds:CADENCE_MS/1000,staleAfterSeconds:STALE_MS/1000,
@@ -40,7 +39,9 @@ export class Operations {
         observedIntervalsSeconds:samples.slice(1).map((s,i)=>Math.round((s.startedAt-samples[i].startedAt)/1000)),
         jobOutcomes:w?.lastResult??null, deferredOccurrences, jobState:deferredOccurrences?'needs-attention':!w?.lastResult?'not-observed':(w.lastResult.blocked||w.lastResult.deferred||w.lastResult.jobFailures)?'needs-attention':'no-enqueue-blockers',
         lastError:w?.lastError??null};
-    });
+    };
+    if(typeof this.store.readOperationsSnapshot==='function')return this.store.readOperationsSnapshot(render);
+    return this.store.transaction(state=>render(state.operations?.worker,Object.values(state.runs).filter(r=>r.status==="deferred").length));
   }
   async privateMetrics(actor) {
     return this.store.transaction(state=>{
