@@ -39,7 +39,7 @@
       },
       "source": {
         "revision": "32851cff724c7bbdb39c9fab0ecf65573836cbf9",
-        "observedAt": "2026-12-22T23:18:39.014Z",
+        "observedAt": "2026-12-23T06:15:44.350Z",
         "manifestPath": "bittrees.project.json"
       },
       "lifecycle": "preview",
@@ -1174,8 +1174,8 @@
         "contactStatus": "pending"
       },
       "source": {
-        "revision": "ea78aac8b0669d4491c17733b843c37de9451af8",
-        "observedAt": "2026-12-22T23:18:39.014Z",
+        "revision": "30d0ec246a3ed49cf5a4a79d92122c01f2448d9b",
+        "observedAt": "2026-12-23T06:15:44.350Z",
         "manifestPath": "bittrees.project.json"
       },
       "lifecycle": "active",
@@ -1537,7 +1537,7 @@
       },
       "source": {
         "revision": "46dbb9a7e5d59745f805281b6348d2493e1f46ed",
-        "observedAt": "2026-12-22T23:18:39.014Z",
+        "observedAt": "2026-12-23T06:15:44.350Z",
         "manifestPath": "bittrees.project.json"
       },
       "lifecycle": "preview",
@@ -1564,8 +1564,8 @@
   ],
   "sync": {
     "state": "reconciled",
-    "lastAttemptAt": "2026-12-22T23:18:39.014Z",
-    "lastSuccessAt": "2026-12-22T23:18:39.014Z",
+    "lastAttemptAt": "2026-12-23T06:15:44.350Z",
+    "lastSuccessAt": "2026-12-23T06:15:44.350Z",
     "errors": []
   },
   "excludedComponents": [
