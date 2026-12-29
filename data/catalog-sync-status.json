@@ -1,14 +1,14 @@
 {
   "state": "reconciled",
-  "lastAttemptAt": "2026-12-29T07:24:09.991Z",
-  "lastSuccessAt": "2026-12-29T07:24:09.991Z",
+  "lastAttemptAt": "2026-12-29T20:09:24.418Z",
+  "lastSuccessAt": "2026-12-29T20:09:24.418Z",
   "errors": [],
   "changes": [
     {
       "id": "mcp",
-      "revision": "240bf77b1c3070f8361447bd3024d53815778792",
+      "revision": "6947e6169c759c2fe8e1064277ef411b108103a0",
       "change": "updated"
     }
   ],
-  "revision": "1f3d1c2609c8869b34af0db0bf25805ceed48c6225b3cc4400caf2f6d001b631"
+  "revision": "741b1b06985d41ce37232788329cf22cda30fbd812effc63d40dd9cf4ff87c85"
 }
