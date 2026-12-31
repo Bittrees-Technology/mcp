@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
 import {metadataFreshness,toolSyncStatus,serviceStatus,statusPage} from '../src/service/status.mjs';
 import {createMcpHandler} from '../src/service/http.mjs';
 import {CATALOG} from '../src/ecosystem/catalog.mjs';
@@ -71,20 +72,38 @@ test('malformed dates across the actual status page render safely',async()=>{
  assert(html.includes('Automatic manifest updates: not-verified'));
  assert(html.includes('A successful manual update does not verify scheduled delivery.'));
 });
-test('actual public HTML and JSON entry points agree without an added store read',async()=>{
- const state=emptyState();let reads=0;
- const handler=createMcpHandler({catalog:CATALOG,engine:{store:{transaction:async fn=>{reads++;return fn(state);}}},observeRoles:async()=>({state:'not-checked'})});
- for(const url of ['/status.json','/status']){
-  let code,body;const before=reads;
-  await handler({url,method:'GET',headers:{}},{writeHead(s){code=s;},end(v){body=v;}});
-  assert.equal(code,200);assert.equal(reads-before,1);
-  if(url.endsWith('.json')){
-   const s=JSON.parse(body);assert.equal(s.tools.freshnessBasis,'last-attempt');
-   assert.equal(s.tools.automaticSync.state,'not-verified');assert.equal(s.tools.lastAttempt.trigger,'not-recorded');
-  }else{
-   assert(body.includes('Last attempt:'));assert(body.includes('Last successful snapshot:'));
-   assert(body.includes('Automatic manifest updates: not-verified'));assert(body.includes('Metadata is stale after 3 hours.'));
-  }
+test('isolated public HTML and JSON agree for legacy, scheduled and manual snapshots',()=>{
+ // The sync workflow generates its report before npm test. Use explicit data
+ // in a fresh process, so neither that report nor ambient CI context owns this fixture.
+ for(const event of ['not-recorded','schedule','workflow_dispatch']){
+  const fixture={state:'synced',checkedAt:at,apps:[{projectId:'chat',state:'synced',toolCount:0}]};
+  if(event!=='not-recorded')fixture.producer={schema:1,event,runId:'101',attempt:1,eventCommit:'a'.repeat(40),workflowRef:'Bittrees-Technology/mcp/.github/workflows/tool-sync.yml@refs/heads/main',mode:'update-candidate',publication:'not-attested',checkOutcome:'synced',connectionsChanged:false};
+  const script=`
+   import assert from 'node:assert/strict';import fs from 'node:fs';import{syncBuiltinESMExports}from'node:module';
+   const fixture=${JSON.stringify(fixture)},event=${JSON.stringify(event)};
+   const target=new URL('./data/tool-sync-status.json',import.meta.url).href,original=fs.readFileSync;
+   fs.readFileSync=(p,...args)=>p instanceof URL&&p.href===target?JSON.stringify(fixture):original(p,...args);
+   syncBuiltinESMExports();
+   const{createMcpHandler}=await import('./src/service/http.mjs');const{CATALOG}=await import('./src/ecosystem/catalog.mjs');const{emptyState}=await import('./src/service/store.mjs');
+   const state=emptyState();let reads=0;
+   const handler=createMcpHandler({catalog:CATALOG,engine:{store:{transaction:async fn=>{reads++;return fn(state);}}},observeRoles:async()=>({state:'not-checked'})});
+   for(const url of ['/status.json','/status']){
+    let code,body;const before=reads;
+    await handler({url,method:'GET',headers:{}},{writeHead(s){code=s;},end(v){body=v;}});
+    assert.equal(code,200);assert.equal(reads-before,1);
+    if(url.endsWith('.json')){
+     const s=JSON.parse(body);assert.equal(s.tools.freshnessBasis,'last-attempt');assert.equal(s.tools.automaticSync.state,'not-verified');assert.equal(s.tools.lastAttempt.trigger,event);
+     if(event==='not-recorded')assert.equal(s.tools.lastAttempt.run,undefined);
+     else {assert.equal(s.tools.lastAttempt.run.event,event);assert.equal(s.tools.lastAttempt.run.url,'https://github.com/Bittrees-Technology/mcp/actions/runs/101');assert.equal(s.tools.lastAttempt.run.publication,'not-attested');}
+    }else{
+     assert(body.includes('Last attempt:'));assert(body.includes('Last successful snapshot:'));assert(body.includes('Automatic manifest updates: not-verified'));assert(body.includes('Metadata is stale after 3 hours.'));
+     if(event==='not-recorded')assert(body.includes('Trigger history is not recorded'));
+     else {assert(body.includes('Run 101'));assert(body.includes('producer-reported'));}
+    }
+   }
+  `;
+  const r=spawnSync(process.execPath,['--input-type=module','-e',script],{cwd:new URL('../',import.meta.url),encoding:'utf8',timeout:10000,maxBuffer:64000,env:{PATH:process.env.PATH,HOME:process.env.HOME}});
+  assert.equal(r.status,0,event+': '+(r.stderr||String(r.error??'')));
  }
 });
 test('unavailable storage preserves the public error response and unknown execution status',async()=>{
