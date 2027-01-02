@@ -7,6 +7,7 @@ import {
   unlink,
 } from "node:fs/promises";
 import { dirname } from "node:path";
+import { OPERATIONS_SNAPSHOT_SQL } from './operations-snapshot.mjs';
 export const emptyState = () => ({
   version: 2,
   aiDispatchVersion: 1,
@@ -111,6 +112,38 @@ export class PostgresStore {
   async assertReady() {
     const { rows } = await this.pool.query("SELECT body->>'version' AS version FROM mcp.bittrees_mcp_state WHERE id=1");
     if (rows[0]?.version !== "2" && !(this.allowLegacy && rows[0]?.version === "1")) throw new Error("Database migration required");
+  }
+  async readOperationsSnapshot(render) {
+    const client = await this.pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query("SET LOCAL bittrees.mcp_writer_version = '2'");
+      await client.query("SET LOCAL lock_timeout = '5s'");
+      const { rows } = await client.query(OPERATIONS_SNAPSHOT_SQL);
+      if (!rows.length) throw new Error("Store not initialized");
+      const row = rows[0];
+      let worker, deferred;
+      if (row.projected === true) {
+        worker = row.worker;
+        deferred = row.deferred_occurrences;
+        if (!Number.isSafeInteger(deferred) || deferred < 0) throw new Error("Invalid operations projection");
+      } else {
+        // Same SQL snapshot, original format checks and rendering failure path.
+        // Do not feed this projection to the generic mutable transaction API.
+        const state = row.body;
+        assertFormat(state, this.allowLegacy);
+        worker = state.operations?.worker;
+        deferred = Object.values(state.runs).filter(r => r.status === "deferred").length;
+      }
+      const result = await render(worker, deferred);
+      await client.query("COMMIT");
+      return result;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
   }
   async transaction(fn) {
     const client = await this.pool.connect();
